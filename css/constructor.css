@@ -1,0 +1,108 @@
+/* Plan and project controls */
+.builder main.wrap:has(#editorDeck[data-personal=true]) {display:block}
+.builder .bar {align-items:center}
+.builder .builder-heading {align-items:center;margin:1.55rem 0 1rem}
+.builder-heading h1 {font-size:clamp(2rem,4vw,3.3rem)}
+.builder #studioIntro {align-items:center;justify-content:flex-start;gap:1rem;margin-bottom:.65rem}
+.builder #studioSources summary,.builder #workspace3 summary,.builder .foglerShelf summary {cursor:pointer;font-weight:600}
+.builder #studioSources[open] {max-width:100%}
+.builder .studioGrid {display:block}
+.builder #openPicker {display:inline-flex;align-items:center;gap:.45rem;background:#304937;color:white;border:0;border-radius:7px;min-height:44px;padding:.5rem 1rem;font-weight:650}
+#openPicker span {font:1.25rem/1 sans-serif}
+.builder #studioTools {background:transparent;padding:.1rem 0 .45rem;margin:0}
+.builder #studioTools.is-placing {padding:.6rem .8rem;margin-bottom:.5rem;background:#e6eddc;border-left:3px solid #637946}
+.builder .drawing {display:grid;grid-template-columns:minmax(0,1fr) clamp(210px,21vw,290px);grid-template-areas:"heading commands" "map commands" "tools commands"}
+.builder .drawhead {grid-area:heading;padding:.65rem 1rem}
+.builder .drawhead h2 {min-width:0;overflow-wrap:anywhere;font-size:1.45rem}
+.builder .drawing .canvas {grid-area:map;min-width:0;overscroll-behavior-x:contain}
+.builder .drawing #plan,.builder .drawing #overview3 {width:100%;min-width:0;max-height:56vh}
+#editorDeck[data-personal=true] .canvas.zoomed #plan {width:170%;max-height:none;touch-action:pan-x pan-y pinch-zoom}
+.builder .drawing #plan {touch-action:pan-y pinch-zoom}
+.builder .drawing #plan [data-id] {touch-action:none}
+.builder .drawing .tools {grid-area:tools;display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;padding:.5rem .75rem}
+.builder .tools #hint {flex:1 1 16rem}
+.builder #pieceCommands {grid-area:commands;display:flex;align-content:flex-start;align-items:center;gap:.6rem;padding:1rem;border:0;border-left:1px solid var(--line)}
+.builder #pieceCommands label {flex:1 1 100%;font-size:.87rem}
+.builder #pieceCommands button,.builder .tools button {background:#fffef9;border:1px solid var(--line)}
+.builder #pieceAngle {flex-basis:100%}
+.builder #pieceAngle:empty {display:none}
+.builder #workspace3 {border:1px solid var(--line);border-radius:8px;padding:.7rem 1rem}
+.builder #workspace3[open] summary {margin-bottom:1rem}
+.builder #designForm {scroll-margin-top:1rem}
+.builder .foglerShelf {margin-top:.7rem}
+.builder #studioTotals {justify-content:flex-start}
+.builder #studioCount {margin-right:0}
+.builder #studioCost {margin-right:auto}
+
+/* Visual furniture selector */
+#furniturePicker {width:min(1120px,94vw);max-width:100%;height:min(780px,90dvh);max-height:100dvh;padding:0;border:1px solid var(--line);border-radius:16px;background:#fafaf5;color:var(--ink);box-shadow:0 20px 70px #17281d45;overflow:hidden}
+#furniturePicker::backdrop {background:#172a21a8}
+body:has(#furniturePicker[open]) {overflow:hidden}
+.picker-shell,.picker-main {display:flex;flex-direction:column;min-height:0;min-width:0}
+.picker-shell {height:100%}
+.picker-heading {display:flex;align-items:center;justify-content:space-between;padding:1rem 1.4rem;background:#fffef9;border-bottom:1px solid var(--line);gap:.6rem}
+.picker-heading h2 {font-size:clamp(1.6rem,3vw,2.1rem)}
+#closePicker {border:1px solid var(--line);border-radius:6px;min-height:42px}
+.picker-layout {flex:1;min-height:0;display:grid;grid-template-columns:185px minmax(0,1fr)}
+.picker-rail {background:#eef1e6;padding:1.1rem .65rem;overflow:auto}
+.picker-rail h3 {font-size:.9rem;margin:0 0 .6rem .5rem}
+#pickerCategories {display:grid;gap:3px}
+#pickerCategories button {background:none;border:0;padding:.6rem .65rem;border-radius:6px;text-align:left;font-size:.88rem}
+#pickerCategories button[aria-pressed=true] {background:#344f3c;color:white}
+.picker-main {padding:1rem 1.1rem 0}
+.picker-filters {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:.65rem}
+.picker-filters label {display:grid;gap:.18rem;font-size:.78rem;font-weight:650;min-width:0}
+.picker-filters input,.picker-filters select {font:inherit;font-weight:400;font-size:1rem;color:var(--ink);background:white;border:1px solid #b2bfac;border-radius:6px;height:42px;min-width:0;width:100%;padding:.4rem .5rem}
+.picker-filters .picker-kind {display:none}
+.picker-meta {display:flex;align-items:center;justify-content:space-between;gap:.4rem;margin:.35rem 0;font-size:.85rem}
+#resetPicker:disabled {opacity:.45}
+#pickerProducts {overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,165px),1fr));align-content:start;grid-auto-rows:max-content;gap:.75rem;min-height:0;padding:3px 4px 1.2rem}
+.picker-card {min-width:0;display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);border-radius:9px;padding:0;overflow:hidden;background:white}
+.picker-card:hover,.picker-card:focus-visible {border-color:#657d56;background:#f8faef}
+.picker-image {position:relative;display:block;flex:none;width:100%;aspect-ratio:1.65;background:#f1f0e9}
+.picker-image img {position:absolute;inset:0;width:100%;height:100%;min-height:0;object-fit:contain;mix-blend-mode:multiply}
+.picker-copy {display:grid;gap:3px;padding:.55rem .65rem;overflow-wrap:anywhere}
+.picker-copy small,.picker-copy>span {font-size:.75rem;color:var(--muted)}
+.picker-copy strong {font-size:.93rem;line-height:1.25}
+.picker-copy b {font-size:.92rem;margin-top:.2rem}
+.picker-place {width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding:.45rem .65rem;background:#edf2e7;font-size:.8rem;font-weight:650}
+.picker-empty {grid-column:1/-1;padding:1rem 0}
+@media (max-width:760px) {
+  .builder .builder-heading {margin:1rem 0 .75rem;gap:.45rem;flex-wrap:wrap}
+  .builder .builder-heading h1 {font-size:1.85rem}
+  .builder .builder-heading a {padding:.45rem .6rem;font-size:.8rem}
+  .builder #studioIntro {display:flex;flex-wrap:wrap;gap:.45rem 1rem}
+  .builder #studioSources {flex:1 1 10rem;font-size:.85rem}
+  .builder #studioSources[open] {flex-basis:100%}
+  .builder .drawing {display:flex;flex-direction:column}
+  .builder .drawing .canvas {order:1}
+  .builder .drawing .tools {order:2}
+  .builder #pieceCommands {order:3;border:0;border-top:1px solid var(--line);gap:.35rem;padding:.65rem}
+  .builder #pieceCommands label {flex:1 1 72%}
+  .builder #pieceAngle {flex:0 1 auto}
+  .builder #pieceCommands button,.builder .tools button,.builder #studioActions button,.builder .switch button {min-height:44px}
+  .builder .drawing .tools {gap:.25rem;padding:.4rem}
+  .builder .tools #hint {flex-basis:100%}
+  .builder .drawing .canvas #plan {max-height:none}
+  .builder #studioCount,.builder #studioCost {width:100%}
+  .builder .look,.builder .photoPanel,.builder .kept,.builder .layoutControls>*,.builder .camfields>* {min-width:0}
+  .builder .project-bar {align-items:stretch}
+  .builder .project-bar button {min-height:44px}
+  #furniturePicker {border:0;border-radius:0;width:100%;height:100dvh;max-width:100vw;margin:0}
+  .picker-rail {display:none}
+  .picker-layout {display:flex}
+  .picker-main {flex:1;padding:.55rem .65rem 0}
+  .picker-heading {padding:.55rem .75rem}
+  .picker-filters {grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+  .picker-filters .picker-search {grid-column:1/-1}
+  .picker-filters .picker-kind {display:grid}
+  #pickerProducts {grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;padding-bottom:max(.8rem,env(safe-area-inset-bottom))}
+  .picker-place {min-height:42px}
+}
+@media (max-height:510px) {
+  .picker-main {overflow:auto}
+  #pickerProducts {overflow:visible;flex:none}
+}
+@media print {
+  #furniturePicker,.builder .builder-heading {display:none!important}
+}

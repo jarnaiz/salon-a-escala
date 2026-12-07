@@ -7,6 +7,7 @@
 <title>Constructor · Salón a escala</title>
 <link rel="stylesheet" href="css/salon.css">
 <link rel="stylesheet" href="css/paginas.css">
+<link rel="stylesheet" href="css/constructor.css">
     <script defer src="js/datos/camaras.js"></script>
     <script defer src="js/motor/webgl.js"></script>
     <script defer src="js/motor/seleccion-3d.js"></script>
@@ -35,6 +36,7 @@
 <script defer src="js/editor/distribuciones.js"></script>
 <script defer src="js/editor/archivo-propuestas.js"></script>
 <script defer src="js/editor/detalle.js"></script>
+<script defer src="js/editor/selector-muebles.js"></script>
 <script defer src="js/editor/aplicacion.js"></script>
 </head>
 <body class="builder">
@@ -42,25 +44,12 @@
 <div class="wrap bar">
 <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="#344e3d" stroke-width="2" d="M3 28V4h26v24H16m-3 0H3m5-5V9h16v14h-8m-4 0H8"/></svg>Salón a escala</div><nav aria-label="Navegación principal"><a href="index.html">Catálogo</a><a href="constructor.html" aria-current="page">Constructor</a><a href="propuestas.html">Propuestas</a></nav></div></header>
 <main class="wrap">
-<div class="page-heading"><div><h1>Constructor del salón</h1><p>Busca un mueble, colócalo en la planta y comprueba el resultado desde tus fotos.</p></div></div>
-<form id="designForm" class="project-bar">
-<label>Nombre de la propuesta<input id="designName" maxlength="80" placeholder="Por ejemplo, Salón de olivo" required></label>
-<button type="button" class="tool" id="previewDesign">Previsualizar en 3D</button>
-<button type="submit" class="primary3">Guardar propuesta</button>
-<button type="button" class="tool" id="saveCopy" hidden>Guardar como copia</button>
-<button type="button" class="tool" id="cancelDesign">Cancelar cambios</button></form>
-<p id="saveStatus" role="status"></p>
+<div class="page-heading builder-heading"><h1>Constructor del salón</h1><a class="outline-link" href="#designForm">Guardar</a></div>
 <section id="editorDeck" aria-label="Editor de distribución">
-<div id="studioIntro">
-<div>
-<h2>Planta y mobiliario</h2><p>Elige un mueble y toca la planta para colocarlo. Puedes arrastrarlo después o ajustar sus coordenadas en centímetros. Guarda tu propuesta para verla después en este navegador.</p></div>
+<div id="studioIntro"><button type="button" id="openPicker" class="primary3" aria-haspopup="dialog" aria-controls="furniturePicker"><span aria-hidden="true">＋</span> Añadir mueble</button>
 <details id="studioSources"><summary>Cambiar punto de partida</summary>
 <div><label for="studioSeed">Distribución que quieres copiar</label><select id="studioSeed"></select><span id="seedPreview"></span><button id="studioCopy" class="tool">Aplicar a Mi salón</button><small>Puedes deshacer este cambio.</small></div></details></div>
-<div class="studioGrid"><aside id="studioShelf">
-<h3>Muebles</h3><label for="studioSearch">Buscar en el catálogo</label><input id="studioSearch" type="search" placeholder="Sofá, ratán, librería…"><label for="studioShop">Tienda</label><select id="studioShop"><option value="">Todas las tiendas</option></select><label for="studioKind">Tipo de mueble</label><select id="studioKind"></select>
-<details class="foglerShelf"><summary>Componer un sofá Fogler</summary><button type="button" class="tool" id="foglerStraight">Añadir recto</button> <button type="button" class="tool" id="foglerCorner">Añadir esquina</button><label class="foglerSnap"><input id="foglerMagnet" type="checkbox" checked>Encajar lados abiertos al acercarlos</label></details><small id="studioResults"></small>
-<div id="studioCards" role="group" aria-label="Elegir mueble para colocar"></div></aside>
-<div class="studioDrawing">
+<div class="studioGrid"><div class="studioDrawing">
 <div id="studioTools">
 <div><strong id="studioPick">Colocar un mueble</strong><span role="status" id="studioStatus">Elige una pieza del catálogo.</span></div>
 <div id="studioActions" hidden><button class="tool" id="studioTurn">Girar 90°</button><button class="tool" id="studioCenter">Colocar en el centro</button><button class="tool" id="studioCancel">Cancelar</button></div></div>
@@ -69,21 +58,29 @@
 <div class="drawhead">
 <h2 id="title"></h2>
 <div class="switch"><button id="flat" aria-pressed="true">Planta</button><button id="volume" aria-pressed="false">Volumen</button></div></div>
-<div id="pieceCommands" role="group" aria-label="Acciones del mueble seleccionado"><label>Pieza seleccionada<select id="objectPick"></select></label><span id="pieceAngle"></span><button type="button" class="tool" id="pieceTurn">Girar 90°</button><button type="button" class="tool" id="pieceDelete">Eliminar</button><button type="button" class="tool" id="selectedDetail3">Ver detalle 3D</button><button type="button" class="tool" id="selectedRealPhoto">Foto real</button><button type="button" class="tool" id="splitFogler" hidden>Separar en 3 módulos</button><button type="button" class="tool" id="pieceUndo">Deshacer</button><small id="pieceFeedback" role="status"></small></div>
-<div class="canvas"><canvas id="overview3" width="870" height="510" hidden aria-label="Vista 3D de la distribución desde arriba"></canvas><svg id="plan" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Distribución interactiva a escala"></svg></div>
-<div class="tools">
-<div><button class="tool" id="measure" aria-pressed="false">Medir distancia</button> <button class="tool" id="units">Unidad: cm</button></div><small id="hint" aria-live="polite"></small></div></div><aside class="inspector" id="info" aria-live="polite"></aside></article></div></div>
+<div class="canvas"><canvas id="overview3" width="870" height="510" hidden aria-label="Vista 3D de la distribución desde arriba"></canvas><svg tabindex="-1" id="plan" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Distribución interactiva a escala"></svg></div>
+<div class="tools"><button id="planZoom" class="tool" aria-pressed="false" type="button">Ampliar planta</button>
+<div><button class="tool" id="measure" aria-pressed="false">Medir distancia</button> <button class="tool" id="units">Unidad: cm</button></div><small id="hint" aria-live="polite"></small></div><div id="pieceCommands" role="group" aria-label="Acciones del mueble seleccionado"><label>Pieza seleccionada<select id="objectPick"></select></label><span id="pieceAngle"></span><button type="button" class="tool" id="pieceTurn">Girar 90°</button><button type="button" class="tool" id="pieceDelete">Eliminar</button><button type="button" class="tool" id="selectedDetail3">Ver detalle 3D</button><button type="button" class="tool" id="selectedRealPhoto">Foto real</button><button type="button" class="tool" id="splitFogler" hidden>Separar en 3 módulos</button><button type="button" class="tool" id="pieceUndo">Deshacer</button><small id="pieceFeedback" role="status"></small></div>
+</div><aside class="inspector" id="info" aria-live="polite"></aside></article></div></div>
+<details class="foglerShelf"><summary>Componer un sofá Fogler</summary><button type="button" class="tool" id="foglerStraight">Añadir recto</button> <button type="button" class="tool" id="foglerCorner">Añadir esquina</button><label class="foglerSnap"><input id="foglerMagnet" type="checkbox" checked>Encajar lados abiertos al acercarlos</label></details>
 <div id="studioTotals"><span id="studioCount"></span><a href="#presupuesto" id="studioCost"></a><button class="tool" id="studioCamera">Ver en las cámaras</button><button class="primary3" id="studioWalk">Recorrer mi salón</button></div>
-<section id="workspace3" class="section workspace">
+<details id="workspace3" class="workspace"><summary>Ajustar posición en centímetros</summary>
 <div class="workspaceTitle">
 <div>
-<div class="eyebrow">Editor de distribución</div>
-<h2>Recoloca los muebles</h2></div>
+<h3>Posición del mueble</h3></div>
 <div><button id="undo3" class="tool">Deshacer</button> <button id="redo3" class="tool">Rehacer</button></div></div><p>Arrastra una pieza en la planta o introduce su posición en centímetros. X se mide desde los ventanales e Y desde la pared de la tele. El giro se hace en planta y Z es la altura sobre el suelo.</p>
 <div class="layoutControls"><label>X (cm)<input id="px3" type="number" step="0.1"></label><label>Y (cm)<input id="py3" type="number" step="0.1"></label><label>Z (cm)<input id="pz3" type="number" step="0.1"></label><label>Giro<select id="rot3"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label><button id="apply3" class="primary3">Aplicar</button></div>
 <div class="command3"><button class="tool" id="remove3">Retirar pieza</button> <button class="tool" id="default3">Recuperar propuesta inicial</button> <a href="#builderPreview">Ver en las cámaras</a></div><small id="overlap3" aria-live="polite"></small><small id="editStatus" aria-live="polite"></small>
+</details>
 </section>
-</section>
+<form id="designForm" class="project-bar">
+<label>Nombre de la propuesta<input id="designName" maxlength="80" placeholder="Por ejemplo, Salón de olivo" required></label>
+<button type="button" class="tool" id="previewDesign">Previsualizar en 3D</button>
+<button type="submit" class="primary3">Guardar propuesta</button>
+<button type="button" class="tool" id="saveCopy" hidden>Guardar como copia</button>
+<button type="button" class="tool" id="cancelDesign">Cancelar cambios</button></form>
+<p id="saveStatus" role="status"></p>
+
 <h2 id="builderPreview">Previsualización del salón</h2>
 <section class="look">
 <div class="photoPanel" id="photoPanel">
@@ -138,6 +135,24 @@
 </section>
 
 </main>
+<dialog id="furniturePicker" aria-labelledby="pickerTitle">
+  <div class="picker-shell">
+    <div class="picker-heading"><h2 id="pickerTitle">Elegir un mueble</h2><button id="closePicker" type="button" class="tool">Cerrar</button></div>
+    <div class="picker-layout">
+      <div class="picker-rail"><h3>Categorías</h3><div id="pickerCategories" role="group" aria-label="Categorías de muebles"></div></div>
+      <div class="picker-main">
+        <div class="picker-filters">
+          <label class="picker-search">Buscar mueble<input id="studioSearch" type="search" placeholder="Nombre, material o tienda" autocomplete="off"></label>
+          <label class="picker-kind">Categoría<select id="studioKind"></select></label>
+          <label>Tienda<select id="studioShop"><option value="">Todas</option></select></label>
+          <label>Ordenar por<select id="pickerSort"><option value="">Novedades</option><option value="price">Menor precio</option><option value="width">Menor ancho</option></select></label>
+        </div>
+        <div class="picker-meta"><span id="studioResults" role="status"></span><button type="button" id="resetPicker" class="tool">Limpiar filtros</button></div>
+        <div id="pickerProducts" role="group" aria-label="Muebles disponibles"></div>
+      </div>
+    </div>
+  </div>
+</dialog>
 <aside id="realPhotoTip" hidden aria-label="Fotografía de la pieza">
 <div class="realPhotoArea"><img id="tipPhotoImg" alt="" referrerpolicy="no-referrer" hidden><small id="tipPhotoMsg"></small></div>
 <div class="realPhotoMeta"><strong id="tipPhotoName"></strong><span id="tipPhotoStore"></span></div></aside>

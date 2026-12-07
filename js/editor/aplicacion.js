@@ -453,33 +453,29 @@ styleSeeds.unshift({id:"foglerLinea",n:"Fogler modular · en línea",desc:"Dos e
  {id:"TV",product:"tvPale",x:79,y:1,z:0,r:0},{id:"C",product:"borgeby",x:167,y:164,z:0,r:0}
 ]});
 
-let placing=null, lastStudioPoint=null, studioNotice="", studioFilterStamp=null;
-function studioList(){
- const scroll=$("studioCards").scrollTop;
- const list=searchProducts($("studioSearch").value,$("studioShop").value,$("studioKind").value);
- $("studioResults").textContent=list.length+" de "+(Object.keys(catalog).length-1)+" referencias";
- $("studioCards").innerHTML=list.length?list.map(p=>'<button class="studioTile" data-place="'+p.key+'" aria-pressed="'+(placing?.key===p.key)+'"><span class="studioPhoto" style="background-image:url('+escapeText(p.thumb||p.img)+')"><img alt="" loading="lazy" referrerpolicy="no-referrer" data-key="'+p.key+'" src="'+escapeText(p.img)+'"></span><span><b>'+escapeText(p.shortName||p.name)+'</b><small>'+escapeText(shop(p))+' · '+productPrice(p)+'</small><small>'+escapeText(dimensions(p))+'</small></span></button>').join(""):'<p>Prueba con otro nombre, material o tienda.</p>';
- thumbnailErrors($("studioCards"));$("studioCards").scrollTop=scroll;
-}
+let placing=null, lastStudioPoint=null, studioNotice="";
 function studioState(){
  const active=index===studioIndex;
  $("editorDeck").setAttribute("data-personal",String(active));
  $("default3").textContent=active?"Volver al salón sin muebles nuevos":"Recuperar propuesta inicial";
- if(!active){placing=null;lastStudioPoint=null;studioNotice="";studioFilterStamp=null;return}
+ if(!active){placing=null;lastStudioPoint=null;studioNotice="";return}
  const s=schemes[index],n=s.items.filter(i=>i.product).length,b=budget(s);
  $("studioCount").textContent=n+" "+(n===1?"pieza añadida":"piezas añadidas");
  $("studioCost").textContent="Montaje propio "+euro(b.own)+" · Profesional ≈ "+euro(b.pro)+(b.pending?' · portes pendientes':'');
- $("studioPick").textContent=placing?catalog[placing.key].name+" · "+placing.r+"°":"Colocación en planta";
+ $("studioPick").textContent=placing?catalog[placing.key].name+" · "+placing.r+"°":"";
  $("studioStatus").textContent=studioNotice||(placing?"Toca la planta para colocar la pieza.":"Elige un mueble o arrastra una pieza de la planta.");
  $("studioActions").hidden=!placing;
- if(s.bill.skFoglerRecto&&catalog.skFoglerRecto.priceEstimated)$("studioCost").textContent+=" · precio del recto estimado";const stamp=JSON.stringify([$("studioSearch").value,$("studioShop").value,$("studioKind").value,placing?.key]);
- if(stamp!==studioFilterStamp){studioFilterStamp=stamp;studioList()}
+ $("studioTools").classList.toggle("is-placing",!!placing);
+ $("planZoom").hidden=iso;
+ if(s.bill.skFoglerRecto&&catalog.skFoglerRecto.priceEstimated)$("studioCost").textContent+=" · precio del recto estimado";
 }
 function releasePlacement(){placing=null;lastStudioPoint=null;studioNotice=""}
 function chooseFurniture(key){
  $("pieceFeedback").textContent="";if(!templates[key]||index!==studioIndex)return;
  placing={key,r:0};lastStudioPoint=null;studioNotice=key==="vineDrape"?"Toca la librería alta que sostendrá la maceta.":templates[key].k==="cushion"?"Toca el asiento del sofá donde quieras poner el cojín.":"Toca el centro de la posición deseada en la planta.";
  iso=false;ruler=false;marks=[];render();
+ $("plan").focus({preventScroll:true});
+ $("studioTools").scrollIntoView({block:"nearest"});
 }
 const clampTo=(v,max)=>Math.min(Math.max(0,v),Math.max(0,max));
 function studioCandidate(point){
@@ -526,7 +522,6 @@ function dropFurniture(point){
  studioNotice=item.n+" colocado."+ (conflicts.length?" Revisa el solape con "+conflicts.join(", ")+".":"");
  finish(studioNotice);
 }
-$("studioShop").innerHTML+=[...shopNames].map(v=>'<option>'+escapeText(v)+'</option>').join("");
 $("studioSeed").innerHTML='<option value="blank">Solo mis muebles actuales que se conservan</option>'+(styleSeeds.length?'<optgroup label="Nuevas combinaciones">'+styleSeeds.map(s=>'<option value="'+s.id+'">'+escapeText(s.n)+'</option>').join("")+'</optgroup>':"")+schemes.slice(0,studioIndex).map((s,j)=>'<option value="'+j+'">'+escapeText(s.n)+'</option>').join("");
 $("studioSeed").onchange=()=>{const s=styleSeeds.find(a=>a.id===$("studioSeed").value);$("seedPreview").textContent=s?s.desc:""};
 $("studioCopy").onclick=()=>{
@@ -537,8 +532,14 @@ $("studioCopy").onclick=()=>{
  studioNotice=k==="blank"?"Salón listo para amueblar.":"Distribución copiada de "+source.n+".";
  $("studioSources").open=false;finish(studioNotice);
 };
-$("studioCards").onclick=e=>{const b=e.target.closest("[data-place]");if(b)chooseFurniture(b.dataset.place)};
-setupKindFilter("studioKind");$("studioSearch").oninput=$("studioKind").onchange=$("studioShop").onchange=()=>{studioFilterStamp=null;studioState()};
+setupFurniturePicker({$, choose:chooseFurniture});
+$("planZoom").onclick=()=>{
+ const canvas=$("plan").parentElement;
+ const large=canvas.classList.toggle("zoomed");
+ $("planZoom").setAttribute("aria-pressed",String(large));
+ $("planZoom").textContent=large?"Ver planta completa":"Ampliar planta";
+ if(large)canvas.scrollLeft=(canvas.scrollWidth-canvas.clientWidth)/2;
+};
 $("studioTurn").onclick=()=>{if(!placing)return;placing.r=(placing.r+90)%360;studioState();studioGhost(lastStudioPoint)};
 $("studioCancel").onclick=()=>{releasePlacement();render()};
 $("studioCenter").onclick=()=>dropFurniture({x:350,y:190});
@@ -550,7 +551,7 @@ $("plan").onpointerleave=()=>{if(placing)studioGhost(null)};
 
 function applyFoglerPrice(value){const p=catalog.skFoglerRecto;p.priceEstimated=value===null;p.price=value??204.95;$("foglerPrice").value=value===null?"":String(value)}
  try{const stored=localStorage.getItem("salon-fogler-verde-recto-pvp");if(stored&&Number(stored)>0&&Number(stored)<10000)applyFoglerPrice(Number(stored))}catch{}
- $("foglerPrice").onchange=e=>{const f=e.target,value=f.value===""?null:f.valueAsNumber;if(value!==null&&(!f.checkValidity()||!Number.isFinite(value)||value<=0))return f.reportValidity();applyFoglerPrice(value);persist();budgetIndex=-1;studioFilterStamp=null;render()};
+ $("foglerPrice").onchange=e=>{const f=e.target,value=f.value===""?null:f.valueAsNumber;if(value!==null&&(!f.checkValidity()||!Number.isFinite(value)||value<=0))return f.reportValidity();applyFoglerPrice(value);persist();budgetIndex=-1;render()};
 setupDetailView3({ $, engine, getScheme:()=>schemes[index], selectedItem, dismiss:()=>dismissRealPhoto() });
 dismissRealPhoto = setupRealPhotos({ $, shop, existingPhoto: reference[2].src, getScheme: () => schemes[index], isEditing: () => placing || dragging, getDetail: () => detailItem3, selectedItem });
 
