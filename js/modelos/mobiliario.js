@@ -1,4 +1,6 @@
-function buildFurniture3D(g, item, scheme) {if(buildPhotoFurniture(g,item)||buildTailoredSofa(g,item)||buildFurnitureDetails(g,item,scheme))return;if(item.product==="skFoglerRincon"){buildFogler(g);return}if(item.product==="sweeekCurv"){buildCurv(g);return}if(buildVarTika(g,item)||buildVarSk(g,item)||buildVarMdm(g,item))return; if(buildStudioA(g,item)||buildStudioB(g,item))return; if(buildMultiShopFurniture(g,item,scheme))return; if(buildApplePair(g,item)||buildRichGreen(g,item)||buildRichArt(g,item)||buildRichFurniture(g,item,scheme)||buildRichAccent(g,item))return;
+function buildFurniture3D(g, item, scheme) {
+  if (buildCatalogAddition(g,item)) return;
+  if(buildPhotoFurniture(g,item)||buildTailoredSofa(g,item)||buildFurnitureDetails(g,item,scheme))return;if(item.product==="skFoglerRincon"){buildFogler(g);return}if(item.product==="sweeekCurv"){buildCurv(g);return}if(buildVarTika(g,item)||buildVarSk(g,item)||buildVarMdm(g,item))return; if(buildStudioA(g,item)||buildStudioB(g,item))return; if(buildMultiShopFurniture(g,item,scheme))return; if(buildApplePair(g,item)||buildRichGreen(g,item)||buildRichArt(g,item)||buildRichFurniture(g,item,scheme)||buildRichAccent(g,item))return;
   const w = item.w || 10, d = item.d || 12, h = item.h || 34;
   const key = item.product || item.key || "";
   const tau = 2 * Math.PI;

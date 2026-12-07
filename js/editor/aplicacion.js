@@ -29,7 +29,10 @@ function renderPlan(){
  for(let [lo,hi] of windowIntervals())a.push(`<rect x="-3" y="${lo}" width="6" height="${hi-lo}" fill="#cee1df" stroke="#497477" stroke-width="1"/>`,ln(-3,(lo+hi)/2,3,(lo+hi)/2,"#497477",1));
  a.push(ln(445,380,520,380,"#9ba695",1,'stroke-dasharray="4 3"'),tx(482,395,"Paso",`font-size-adjust=".43"`));
  for(let w of walls.filter(w=>["t1","pier","t2","left","low1","door","low2","k","open","w1","w2"].includes(w[0])))a.push(wallHit(w));
- a.push('<rect x="488" y="165" width="210" height="210" rx="3" fill="#d4e0c7" fill-opacity=".28" stroke="#70846a" stroke-width="1.2" stroke-dasharray="5 4"/>',tx(593,158,fmt(210)+" × "+fmt(210)));
+ const diningPieces = s.items.filter(i => i.existing && (i.k === "round" || i.k === "chair"));
+ const left = Math.min(...diningPieces.map(i => i.x)), top = Math.min(...diningPieces.map(i => i.y));
+ const right = Math.max(...diningPieces.map(i => i.x + dims(i)[0])), bottom = Math.max(...diningPieces.map(i => i.y + dims(i)[1]));
+ a.push('<rect pointer-events="none" x="'+left+'" y="'+top+'" width="'+(right-left)+'" height="'+(bottom-top)+'" rx="3" fill="#d4e0c7" fill-opacity=".28" stroke="#70846a" stroke-width="1.2" stroke-dasharray="5 4"/>',tx((left+right)/2,top-7,fmt(right-left)+" × "+fmt(bottom-top)));
  for(let i of [...s.items].sort((a,b)=>(a.k==="rug"?-5:a.z||0)-(b.k==="rug"?-5:b.z||0)))a.push(graphics(s,i,false,i.id===selected));
  a.push(ln(TV_CENTER-43,28,TV_CENTER+43,28,"#24302c",3));if(wall)a.push(wallHit(wall,true));
  if(item&&!ruler){let swap=item.r%180!==0,w=swap?item.d:item.w,d=swap?item.w:item.d;let y=item.y+d+9,x=item.x-9;a.push(`<g pointer-events="none"><rect x="${item.x-2}" y="${item.y-2}" width="${w+4}" height="${d+4}" fill="none" stroke="#a44e33" stroke-width="1.5" stroke-dasharray="4 3"/>${dim(item.x,y,item.x+w,y,fmt(w,item.existing&&!(item.id==="M"&&item.known)),"#a44e33")}${dim(x,item.y,x,item.y+d,fmt(d,item.existing&&!(item.id==="M"&&item.known)),"#a44e33")}</g>`)}
@@ -62,10 +65,25 @@ function openImage(im){$("large").src=im.src;$("large").alt=im.alt;$("caption").
 
 
 $("diningPhoto").src=reference[2].src;$("diningZoom").onclick=()=>openImage($("diningPhoto"));
-function applyDiameter(cm,known){for(let s of schemes)s.items=[...s.items.filter(i=>!i.existing),...dining(cm,known)];$("diameter").value=cm;$("diameterState").textContent=known?"Diámetro introducido.":"Diámetro provisional del tablero."}
+function tableOrigin(x, y, previous, diameter) {
+ const offset = (previous - diameter) / 2;
+ const left = clampOrigin(x + offset, diameter, 700);
+ let top = clampOrigin(y + offset, diameter, 380);
+ if (left < 320 && left + diameter > 278) top = Math.max(15, top);
+ return {x: left, y: top};
+}
+function applyDiameter(cm, known) {
+ for (const scheme of schemes) {
+   const table = scheme.items.find(item => item.id === "M");
+   const definition = dining(cm, known)[0];
+   Object.assign(table, definition, tableOrigin(table.x, table.y, table.w, cm), {r: table.r});
+ }
+ $("diameter").value = cm;
+ $("diameterState").textContent = known ? "Diámetro introducido." : "Diámetro provisional del tablero.";
+}
 let localValue;try{localValue=Number(localStorage.getItem("salon-table-diameter-v1"))}catch{}
 if(localValue>0&&localValue<=210)applyDiameter(localValue,true);else applyDiameter(120,false);
-$("diningForm").onsubmit=e=>{e.preventDefault();let cm=$("diameter").valueAsNumber;if(!Number.isFinite(cm)||cm<=0||cm>210)return;applyDiameter(cm,true);try{localStorage.setItem("salon-table-diameter-v1",cm)}catch{}selected="M";iso=false;render()};
+$("diningForm").onsubmit=e=>{e.preventDefault();let cm=$("diameter").valueAsNumber;if(!Number.isFinite(cm)||cm<=0||cm>210)return;applyDiameter(cm,true);persist();try{localStorage.setItem("salon-table-diameter-v1",cm)}catch{}selected="M";iso=false;render()};
 
 function freightControls(b){
  $("freightList").innerHTML=b.shipments.map((g,j)=>'<div class="freightGroup"><div><strong>'+g.name+'</strong><span>Productos '+euro(g.eligible)+(g.local?' · Provisión local '+euro(g.local):'')+' · Porte '+(g.pending?'por confirmar':euro(g.rate))+'</span><small>'+g.note+' '+(deliverySources[g.name]?billLink(deliverySources[g.name],"Condiciones de entrega"):"")+'</small></div><label '+(g.onlyPickup?'hidden':'')+'>Porte confirmado (€)<input type="number" min="0" max="9999" step=".01" data-freight="'+j+'" aria-label="Porte confirmado de '+g.name+'" placeholder="'+(g.pending?'Pendiente':g.published.toFixed(2)).replace(".",",")+'" value="'+(g.manual?g.rate:"")+'"></label></div>').join("");
@@ -181,14 +199,41 @@ function furnishPhotoVariant(){
 }
 furnishPhotoVariant();
 for(const s of schemes){syncChildren(s.items);tally(s)}
-const pack=s=>s.items.filter(i=>!i.existing).map(({id,product,x,y,z,r,parentId,dx,dy,dz,dr})=>({id,product,x,y,z:z||0,r:r||0,...(parentId?{parentId,dx,dy,dz,...(dr?{dr}:{})}:{})}));
+const pack = scheme => scheme.items.map(({id, product, existing, w, x, y, z, r, parentId, dx, dy, dz, dr}) => ({
+ id, ...(existing ? {existing: true} : {product}), x, y, z: z || 0, r: r || 0,
+ ...(id === "M" ? {diameter: w} : {}),
+ ...(parentId ? {parentId, dx, dy, dz, ...(dr ? {dr} : {})} : {})
+}));
 const defaults=schemes.map(pack),undo=schemes.map(()=>[]),redo=schemes.map(()=>[]);
 function tally(s){s.bill={};for(const i of s.items)if(i.product)s.bill[i.product]=(s.bill[i.product]||0)+1;s.fixings=Math.min(40,5*s.items.filter(i=>i.product&&["tv","cab","shelf","mirror","ledge"].includes(i.k)).length);s.laborHours=Object.entries(s.bill).reduce((t,[k,n])=>t+n*(laborBySku[k]||0),0)}
-function restore(j,rows){
- if(!Array.isArray(rows)||rows.length>150)return;
- const items=[],ids=new Set();for(const row of rows){if(!row||!templates[row.product]||!/^[-a-zA-Z0-9]{1,18}$/.test(row.id)||["M","1","2","3","4",ENTRY_SHELF.id].includes(row.id)||ids.has(row.id)||![row.x,row.y,row.z??0].every(Number.isFinite)||![0,90,180,270].includes(row.r))return;
- const t={...templates[row.product],id:row.id,r:row.r,x:row.x,y:row.y,z:row.z??0};if(row.parentId&&[row.dx,row.dy,row.dz].every(Number.isFinite))Object.assign(t,{parentId:row.parentId,dx:row.dx,dy:row.dy,dz:row.dz,...([90,180,270].includes(row.dr)?{dr:row.dr}:{})});items.push(t);ids.add(row.id)}
- let s=schemes[j];s.items=[...items,...s.items.filter(i=>i.existing)];syncChildren(s.items);tally(s)
+function restore(j, rows) {
+ const scheme = schemes[j];
+ const owned = new Map(scheme.items.filter(i => i.existing).map(i => [i.id, {...i}]));
+ if (!Array.isArray(rows) || rows.length > 150 + owned.size) return;
+ const items = [], ids = new Set();
+ for (const row of rows) {
+   if (!row || ids.has(row.id) || !/^[-a-zA-Z0-9]{1,18}$/.test(row.id) ||
+       ![row.x, row.y, row.z ?? 0].every(Number.isFinite) || ![0,90,180,270].includes(row.r)) return;
+   ids.add(row.id);
+   const pose = {x:row.x, y:row.y, z:row.z ?? 0, r:row.r};
+   if (owned.has(row.id)) {
+     if (!row.existing || row.product) return;
+     const item = owned.get(row.id);
+     if (item.id === "M" && Number.isFinite(row.diameter)) Object.assign(pose, tableOrigin(row.x, row.y, row.diameter, item.w));
+     Object.assign(item, pose);
+     continue;
+   }
+   if (row.existing || !Object.hasOwn(templates, row.product)) return;
+   const item = {...templates[row.product], id:row.id, ...pose};
+   if (row.parentId && [row.dx,row.dy,row.dz].every(Number.isFinite)) {
+     Object.assign(item, {parentId:row.parentId, dx:row.dx, dy:row.dy, dz:row.dz});
+     if ([90,180,270].includes(row.dr)) item.dr = row.dr;
+   }
+   items.push(item);
+ }
+ scheme.items = [...items, ...owned.values()];
+ syncChildren(scheme.items);
+ tally(scheme);
 }
 const priorDefaults=[[{"id":"S","product":"sofa_patio","x":82,"y":281,"z":0,"r":0},{"id":"C","product":"hol","x":142,"y":186,"z":0,"r":0},{"id":"TV","product":"tvPale","x":64,"y":2,"z":0,"r":0},{"id":"A","product":"sideOak","x":340,"y":3,"z":0,"r":0},{"id":"F","product":"butaca_ratan","x":334,"y":313,"z":0,"r":0},{"id":"P","product":"kentia","x":24,"y":16,"z":0,"r":0},{"id":"MC","product":"ragkorn","x":24,"y":16,"z":0,"r":0,"parentId":"P","dx":0,"dy":0,"dz":0},{"id":"CU","product":"bowl","x":383.3,"y":9.600000000000001,"z":89.9,"r":0,"parentId":"A","dx":43.3,"dy":6.600000000000001,"dz":89.9}],[{"id":"S","product":"sofa_umbria","x":82,"y":281,"z":0,"r":0},{"id":"C","product":"ortrask","x":142,"y":168,"z":0,"r":0},{"id":"TV","product":"tvWalnut","x":64,"y":2,"z":0,"r":0},{"id":"A","product":"sideWalnut","x":340,"y":3,"z":0,"r":0},{"id":"P","product":"kentia","x":24,"y":16,"z":0,"r":0},{"id":"MC","product":"ragkorn","x":24,"y":16,"z":0,"r":0,"parentId":"P","dx":0,"dy":0,"dz":0},{"id":"CU","product":"bowl","x":383,"y":7,"z":74,"r":0,"parentId":"A","dx":43,"dy":4,"dz":74}],[{"id":"S","product":"sofa_olivo","x":82,"y":281,"z":0,"r":0},{"id":"C","product":"borgeby","x":142,"y":166,"z":0,"r":0},{"id":"TV","product":"tvPale","x":64,"y":2,"z":0,"r":0},{"id":"A","product":"sideOak","x":340,"y":3,"z":0,"r":0}],[{"id":"S","product":"sofa_arcilla","x":82,"y":213,"z":0,"r":0},{"id":"C","product":"vittsjo","x":132,"y":166,"z":0,"r":0},{"id":"TV","product":"tvWalnut","x":64,"y":2,"z":0,"r":0},{"id":"A","product":"sideWalnut","x":340,"y":3,"z":0,"r":0}],[{"id":"S","product":"sofa_azul","x":82,"y":267,"z":0,"r":0},{"id":"C","product":"borgeby","x":142,"y":152,"z":0,"r":0},{"id":"TV","product":"tvPale","x":64,"y":2,"z":0,"r":0},{"id":"A","product":"sideOak","x":340,"y":3,"z":0,"r":0}],[{"id":"S","product":"sofa_biblioteca","x":80,"y":288,"z":0,"r":0},{"id":"C","product":"hol","x":142,"y":193,"z":0,"r":0},{"id":"TV","product":"tvWalnut","x":64,"y":2,"z":0,"r":0},{"id":"F","product":"butaca_lectura","x":326,"y":280,"z":0,"r":0},{"id":"L1","product":"shelf40","x":24,"y":2,"z":0,"r":0},{"id":"L2","product":"shelf40","x":184,"y":2,"z":0,"r":0},{"id":"B1","product":"shelf80","x":332,"y":3,"z":0,"r":0},{"id":"B2","product":"shelf80","x":412,"y":3,"z":0,"r":0},{"id":"LED","product":"navlinge","x":368.5,"y":6,"z":177,"r":0,"parentId":"B1","dx":36.5,"dy":3,"dz":177},{"id":"LED2","product":"navlinge","x":448.5,"y":6,"z":177,"r":0,"parentId":"B2","dx":36.5,"dy":3,"dz":177}]];
 function migrateLayouts(oldLayouts){
@@ -255,7 +300,7 @@ function drapeSupport(next){
  return schemes[index].items.find(a=>{if(!validTallHost(a))return false;const [w,d]=dims(a);return Math.abs(next.z+72-((a.z||0)+a.h))<.6&&x-11.5>=a.x-.1&&x+11.5<=a.x+w+.1&&y-11.5>=a.y-.1&&y+11.5<=a.y+d+.1});
 }
 function moveTo(i,x,y,z,r){
- if(!i||i.existing)return false;
+ if(!i)return false;
  if(i.product==="vineHang"&&Math.abs(z+i.h-260)>.1){$("editStatus").textContent="La suspensión llega al techo. Mantén Z en 140 cm.";return false}
  if(!canMove(i,x,y,z,r)){$("editStatus").textContent="La pieza o uno de sus accesorios entraría en la pared o saldría de la estancia.";return false}
  let attachment;
@@ -272,10 +317,12 @@ function moveTo(i,x,y,z,r){
 
 function v3inputs(){const i=selectedItem(),items=schemes[index].items;
  $("objectPick").innerHTML=items.map(t=>'<option value="'+t.id+'" '+(t.id===selected?"selected":"")+'>'+t.id+' · '+t.n+'</option>').join("");
- const enabled=!!i&&!i.existing;for(const id of ["px3","py3","pz3","rot3","apply3","remove3"])$(id).disabled=!enabled;
+ for (const id of ["px3","py3","rot3","apply3"]) $(id).disabled = !i;
+ $("pz3").disabled = !i || i.existing;
+ $("remove3").disabled = !i || i.existing;
  if(i){$("px3").value=Math.round(i.x*10)/10;$("py3").value=Math.round(i.y*10)/10;$("pz3").value=Math.round((i.z||0)*10)/10;$("rot3").value=i.r}
  $("undo3").disabled=!undo[index].length;$("redo3").disabled=!redo[index].length;
- const hit=overlaps(i);const tvWarning=!items.some(a=>{if(a.k!=="tv")return false;const [w,d]=dims(a);return a.x<=TV_CENTER-18.7&&a.x+w>=TV_CENTER+18.7&&a.y<27&&a.y+d>=32&&Math.abs((a.z||0)+a.h-48)<4});$("overlap3").textContent=hit.length?"Revisa el solape con "+hit.join(", ")+".":tvWarning?"La pantalla está centrada a 139 cm. Revisa el apoyo del banco a 48 cm del suelo.":i?.id===ENTRY_SHELF.id?"Estantería actual, situada delante del hueco del pasillo.":i?.existing?"Tu comedor permanece en su posición.":"";
+ const hit=overlaps(i);const tvWarning=!items.some(a=>{if(a.k!=="tv")return false;const [w,d]=dims(a);return a.x<=TV_CENTER-18.7&&a.x+w>=TV_CENTER+18.7&&a.y<27&&a.y+d>=32&&Math.abs((a.z||0)+a.h-48)<4});$("overlap3").textContent=hit.length?"Revisa el solape con "+hit.join(", ")+".":tvWarning?"La pantalla está centrada a 139 cm. Revisa el apoyo del banco a 48 cm del suelo.":i?.existing?"Mueble propio. Puedes arrastrarlo en la planta o ajustar su posición y giro.":"";
 }
 $("objectPick").onchange=e=>select(e.target.value,false);
 $("apply3").onclick=()=>{const i=selectedItem(),x=$("px3").valueAsNumber,y=$("py3").valueAsNumber,z=$("pz3").valueAsNumber,r=Number($("rot3").value);if(i&&x===i.x&&y===i.y&&z===(i.z||0)&&r!==i.r)turnPiece(r);else moveTo(i,x,y,z,r)};
@@ -283,10 +330,10 @@ $("remove3").onclick=()=>{const i=selectedItem();if(!i||i.existing)return;checkp
 $("undo3").onclick=()=>applyUndo(undo,redo);$("redo3").onclick=()=>applyUndo(redo,undo);
 $("default3").onclick=()=>{checkpoint();restore(index,defaults[index]);selected="S";finish("Distribución inicial recuperada.")};
 function productPrice(p){return (p.priceEstimated?"≈ ":"")+euro(p.price)}
-const shopNames=[...new Set(["Tikamoon","Kenay Home","Maisons du Monde","Sklum","IKEA",...photoFurniture.map(p=>p.store)])];
+const shopNames=[...new Set(["Tikamoon","Kenay Home","Maisons du Monde","Sklum","IKEA",...studioProducts.map(p=>p.store)])];
 const escapeText=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function shop(p){return p.store||"IKEA"}
-let catalogFilter="Tus fotos",visibleCards=photoFurniture.length;
+let catalogFilter="Últimas incorporaciones",visibleCards=10;
 const kindNames=["Sofás","Butacas, bancos y pufs","Mesas de centro y auxiliares","Muebles de TV","Librerías y estantes","Aparadores y consolas","Iluminación","Plantas y decoración","Alfombras y textiles"];
 function furnitureGroup(p){
  const k=templates[p.key]?.k||p.k;
@@ -329,7 +376,7 @@ function showProductInfo(k){
  $( "modelDetail" ).textContent=p.store?p.material+(p.note?" · "+p.note:""):"";if(p.priceURL)$("modelDetail").insertAdjacentHTML("beforeend"," "+billLink(p.priceURL,"Precio del vendedor"));
  for(const b of $("storeCards").querySelectorAll("[data-model]"))b.setAttribute("aria-pressed",String(b.dataset.model===k));
 }
-$("shopFilters").onclick=e=>{const b=e.target.closest("[data-store]");if(!b)return;catalogFilter=b.dataset.store;visibleCards=catalogFilter==="Tus fotos"?photoFurniture.length:8;drawCatalog();preview();$("shopFilters").querySelector('[data-store="'+catalogFilter+'"]')?.focus({preventScroll:true})};
+$("shopFilters").onclick=e=>{const b=e.target.closest("[data-store]");if(!b)return;catalogFilter=b.dataset.store;visibleCards=catalogFilter==="Tus fotos"?photoFurniture.length:catalogFilter==="Últimas incorporaciones"?10:8;drawCatalog();preview();$("shopFilters").querySelector('[data-store="'+catalogFilter+'"]')?.focus({preventScroll:true})};
 $("storeCards").onclick=e=>{const b=e.target.closest("[data-model]");if(!b)return;$("catalog3").value=b.dataset.model;preview();$("catalogViewer").scrollIntoView({block:"nearest"});$("catalog3").focus({preventScroll:true})};
 $("moreModels").onclick=()=>{visibleCards+=12;drawCatalog()};
 
@@ -352,7 +399,7 @@ function preview(){
  showProductInfo(key);const s=schemes[index],i={...p,x:0,y:0,z:0,r:0},part=engine.part(i,s);
  const w=engine.fast?900:600;
  engine.paint($("model3"),[part],productCamera(part,previewYaw,1.5),"model",w,w*2/3);
- $("modelSummary").textContent=catalog[key].name+" · "+dimensions(catalog[key])+" · "+euro(catalog[key].price);
+ $("modelSummary").textContent=catalog[key].name+" · "+dimensions(catalog[key])+" · "+productPrice(catalog[key]);
 }
 setupKindFilter("libraryKind");$("libraryKind").onchange=()=>{visibleCards=8;drawCatalog();preview()};drawCatalog();$("catalog3").onchange=preview;$("spin3").oninput=e=>{previewYaw=Number(e.target.value);preview()};
 $("add3").onclick=()=>{if(index===studioIndex){chooseFurniture($("catalog3").value);$("editorDeck").scrollIntoView({block:"start"});return}const p=templates[$("catalog3").value];if(!p||addStyled(p))return;let i={...p,id:"N1",x:0,y:0,z:0,r:0};const items=schemes[index].items;let id=1;while(items.some(q=>q.id==="N"+id))id++;i.id="N"+id;let found=false;
@@ -362,7 +409,7 @@ $("add3").onclick=()=>{if(index===studioIndex){chooseFurniture($("catalog3").val
  checkpoint();items.push(i);selected=i.id;finish("Pieza añadida al plano, a las cámaras y al presupuesto.")};
 let dragging=null,skipClick=false;
 const planPoint=e=>{const p=$("plan").createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform($("plan").getScreenCTM().inverse())};
-$("plan").onpointerdown=e=>{if(placing||ruler||iso||e.button!==0)return;const id=e.target.closest("[data-id]")?.dataset.id;const i=schemes[index].items.find(a=>a.id===id);if(!i||i.existing)return;const p=planPoint(e);
+$("plan").onpointerdown=e=>{if(placing||ruler||iso||e.button!==0)return;const id=e.target.closest("[data-id]")?.dataset.id;const i=schemes[index].items.find(a=>a.id===id);if(!i)return;const p=planPoint(e);
  dragging={i,start:p,x:i.x,y:i.y,nx:i.x,ny:i.y,changed:false};$("plan").setPointerCapture(e.pointerId)};
 $("plan").onpointermove=e=>{if(placing){studioGhost(planPoint(e));return}if(!dragging)return;const t=dragging,p=planPoint(e),rawX=Math.round(t.x+p.x-t.start.x),rawY=Math.round(t.y+p.y-t.start.y);const {x,y}=foglerDock(t.i,rawX,rawY);if(Math.abs(x-t.x)+Math.abs(y-t.y)<2&&!t.changed)return;
  if(canMove(t.i,x,y,t.i.z||0,t.i.r)){t.nx=x;t.ny=y;t.changed=true;const el=$("plan").querySelector('[data-id="'+t.i.id+'"]');if(el)el.setAttribute("transform","translate("+(x-t.x)+" "+(y-t.y)+")");$("editStatus").textContent="X "+x+" cm · Y "+y+" cm"}};
@@ -443,10 +490,10 @@ function setupWindowEditor(){
 }
 setupWindowEditor();
 function selectedActions(){
- const i=selectedItem(),enabled=!!i&&!i.existing&&!placing;
- $("selectedDetail3").disabled=!i||!!placing;$("selectedRealPhoto").disabled=!i||!!placing;$("splitFogler").hidden=!(enabled&&i.product==="skFoglerRincon");$("pieceTurn").disabled=!enabled;$("pieceDelete").disabled=!enabled;
+ const i=selectedItem(),enabled=!!i&&!placing;
+ $("selectedDetail3").disabled=!i||!!placing;$("selectedRealPhoto").disabled=!i||!!placing;$("splitFogler").hidden=!(enabled&&i.product==="skFoglerRincon");$("pieceTurn").disabled=!enabled;$("pieceDelete").disabled=!enabled||i.existing;
  $("pieceUndo").disabled=!undo[index].length;
- $("pieceAngle").textContent=placing?"Colocando "+catalog[placing.key].name:i&&!i.existing?(i.r||0)+"°":i?"Mueble actual fijo":"Selecciona un mueble";
+ $("pieceAngle").textContent=placing?"Colocando "+catalog[placing.key].name:i?(i.r||0)+"°":"Selecciona un mueble";
 }
 function rotationNotice(msg){
  $("pieceFeedback").textContent=msg;
@@ -460,7 +507,7 @@ function attachedOffset(parent,child,x,y,rotation){
  return {dx:local[0],dy:local[1],dr:relative};
 }
 function turnPiece(target){
- const i=selectedItem();if(!i||i.existing||placing)return;
+ const i=selectedItem();if(!i||placing)return;
  const s=schemes[index],next={...i,r:[0,90,180,270].includes(target)?target:(i.r+90)%360},[ow,od]=dims(i),[w,d]=dims(next);
  const parent=i.parentId&&s.items.find(a=>a.id===i.parentId);
  let x=i.x+(ow-w)/2,y=i.y+(od-d)/2;
@@ -557,7 +604,7 @@ function studioList(){
    return (!$("studioKind").value||furnitureGroup(p)===$("studioKind").value)&&(!store||shop(p)===store)&&query.every(v=>hay.includes(v));
  }).sort(varietyOrder);
  $("studioResults").textContent=list.length+" de "+(Object.keys(catalog).length-1)+" referencias";
- $("studioCards").innerHTML=list.length?list.map(p=>'<button class="studioTile" data-place="'+p.key+'" aria-pressed="'+(placing?.key===p.key)+'"><span class="studioPhoto" style="background-image:url('+escapeText(p.thumb)+')"><img alt="" loading="lazy" referrerpolicy="no-referrer" data-key="'+p.key+'" src="'+escapeText(p.img)+'"></span><span><b>'+escapeText(p.shortName||p.name)+'</b><small>'+escapeText(shop(p))+' · '+productPrice(p)+'</small><small>'+escapeText(dimensions(p))+'</small></span></button>').join(""):'<p>Prueba con otro nombre, material o tienda.</p>';
+ $("studioCards").innerHTML=list.length?list.map(p=>'<button class="studioTile" data-place="'+p.key+'" aria-pressed="'+(placing?.key===p.key)+'"><span class="studioPhoto" style="background-image:url('+escapeText(p.thumb||p.img)+')"><img alt="" loading="lazy" referrerpolicy="no-referrer" data-key="'+p.key+'" src="'+escapeText(p.img)+'"></span><span><b>'+escapeText(p.shortName||p.name)+'</b><small>'+escapeText(shop(p))+' · '+productPrice(p)+'</small><small>'+escapeText(dimensions(p))+'</small></span></button>').join(""):'<p>Prueba con otro nombre, material o tienda.</p>';
  thumbnailErrors($("studioCards"));$("studioCards").scrollTop=scroll;
 }
 function studioState(){

@@ -2974,6 +2974,6 @@ return [part("M","Tu mesa redonda","round",593-d/2,270-d/2,d,d,75,0,"Mesa actual
 part("1","Silla actual del fondo","chair",570,165,46,49,83,0,"Asiento existente",note),
 part("2","Trona azul actual","chair",640,247,46,58,88,90,"Trona azul y madera",note),
 part("3","Silla actual de madera","chair",570,327,46,48,83,180,"Madera con respaldo de barrotes",note),
-part("4","Silla actual de madera","chair",488,247,46,48,83,270,"Madera con respaldo de barrotes",note),{...ENTRY_SHELF,known:false,material:"Madera · mueble existente",note:"Delante del hueco de entrada, en el lado del salón. Huella y altura estimadas a partir de las dos fotografías. La planta decorativa va encima."}]
+part("4","Silla actual de madera","chair",488,247,46,48,83,270,"Madera con respaldo de barrotes",note),{...ENTRY_SHELF,known:false,material:"Madera · mueble existente",note:"Posición original delante del hueco de entrada, en el lado del salón. Huella y altura estimadas a partir de las dos fotografías. La planta decorativa va encima."}]
 };
 function config(){return {schemes:baseSchemes.map(s=>({...s,bill:{...s.bill},items:[...s.items.map(i=>({...i,x:i.x})),...dining(120,false)]})),walls:wallData}}
