@@ -1,11 +1,11 @@
-function setupRealPhotos({ $, shop, reference, getScheme, isEditing, getDetail, selectedItem }){
+function setupRealPhotos({ $, shop, existingPhoto, getScheme, isEditing, getDetail, selectedItem }){
  const tip=$("realPhotoTip"),dialog=$("realPhotoDialog");
  let visibleKey="",pending=0,lastEvent=null,sequence=0;
  const notes={skFoglerRincon:"Foto de uno de los tres módulos",azulejoDuo:"Foto del marco RÖDALM",vineClimb:"Foto de la planta de partida",vineHang:"Foto de la planta de partida",vineDrape:"Foto de la planta de partida"};
  function entry(item){
    if(!item)return null;
    if(item.product){const p=catalog[item.product];return p?{key:p.key,name:p.name,source:p.fromPhoto?(p.key==="refTayraTV"?"Tu foto · mueble de la izquierda":p.key==="refTayraCab"?"Tu foto · aparador de la derecha":"Tu foto · "+shop(p)):p.photoCaption||notes[p.key]||shop(p),url:p.url,src:officialPhotoFiles[p.key]||p.img,remote:p.img,backup:photoAlternatives[p.key]}:null}
-   if(item.existing)return {key:"existing-"+item.id,name:item.n,source:"Foto de tu salón",src:reference[2].src};
+   if(item.existing)return {key:"existing-"+item.id,name:item.n,source:"Foto de tu salón",src:existingPhoto};
    return null;
  }
  function fromKey(k){return k&&catalog[k]?entry({product:k}):null}
@@ -73,9 +73,9 @@ function setupRealPhotos({ $, shop, reference, getScheme, isEditing, getDetail, 
    if(!b){hide();return}const rect=b.getBoundingClientRect();show(at(b,rect.right,rect.top),b,rect.right,rect.top);
  });
  document.addEventListener("focusout",hide);
- $("selectedRealPhoto").onclick=()=>open(entry(selectedItem()));
- $("catalogRealPhoto").onclick=()=>open(fromKey($("catalog3").value));
- $("detailPhoto3").onclick=()=>open(entry(getDetail()));
+ if ($("selectedRealPhoto")) $("selectedRealPhoto").onclick=()=>open(entry(selectedItem()));
+ if ($("catalogRealPhoto")) $("catalogRealPhoto").onclick=()=>open(fromKey($("catalog3").value));
+ if ($("detailPhoto3")) $("detailPhoto3").onclick=()=>open(entry(getDetail()));
  $("realPhotoClose").onclick=()=>dialog.close();
  return hide;
 }

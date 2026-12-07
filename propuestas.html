@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#253c32">
+<title>Propuestas · Salón a escala</title>
+<link rel="stylesheet" href="css/salon.css">
+<link rel="stylesheet" href="css/paginas.css">
+    <script defer src="js/datos/camaras.js"></script>
+    <script defer src="js/motor/webgl.js"></script>
+    <script defer src="js/motor/seleccion-3d.js"></script>
+    <script defer src="js/motor/escena.js"></script>
+    <script defer src="js/modelos/estancia.js"></script>
+    <script defer src="js/modelos/muebles-y-decoracion.js"></script>
+    <script defer src="js/modelos/colecciones.js"></script>
+    <script defer src="js/modelos/tikamoon.js"></script>
+    <script defer src="js/modelos/sklum.js"></script>
+    <script defer src="js/modelos/maisons-du-monde.js"></script>
+    <script defer src="js/modelos/sofas.js"></script>
+    <script defer src="js/modelos/detalles.js"></script>
+    <script defer src="js/modelos/referencias.js"></script>
+    <script defer src="js/modelos/almacenaje-y-mesas.js"></script>
+    <script defer src="js/modelos/mobiliario.js"></script>
+    <script defer src="js/datos/catalogo.js"></script>
+    <script defer src="js/datos/propuestas.js"></script>
+    <script defer src="js/editor/plano.js"></script>
+    <script defer src="js/editor/presupuesto.js"></script>
+    <script defer src="js/editor/geometria.js"></script>
+    <script defer src="js/editor/recorrido.js"></script>
+    <script defer src="js/editor/fotos-productos.js"></script>
+    <script defer src="js/datos/plantillas.js"></script>
+
+<script defer src="js/editor/muebles.js"></script>
+<script defer src="js/editor/distribuciones.js"></script>
+<script defer src="js/editor/archivo-propuestas.js"></script>
+<script defer src="js/editor/pagina-propuestas.js"></script>
+</head>
+<body class="gallery">
+<header>
+<div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="#344e3d" stroke-width="2" d="M3 28V4h26v24H16m-3 0H3m5-5V9h16v14h-8m-4 0H8"/></svg>Salón a escala</div><nav aria-label="Navegación principal"><a href="index.html">Catálogo</a><a href="constructor.html">Constructor</a><a href="propuestas.html" aria-current="page">Propuestas</a></nav></div></header>
+<main class="wrap">
+<div class="page-heading"><div><h1>Propuestas de salón</h1><p>Explora tus diseños guardados y compara cuánto cuesta montarlos en casa o con un profesional.</p></div><a class="primary-link" href="constructor.html?nuevo=1">Crear propuesta</a></div>
+<section id="savedListSection"><h2>Mis propuestas guardadas</h2><p id="savedStatus" role="status"></p><div id="savedList" class="proposal-grid"></div></section>
+<section id="presetSection"><h2>Propuestas de partida</h2><div id="presetList" class="proposal-grid"></div></section>
+<section id="proposalDetail"><div class="page-heading"><div><h2 id="detailName"></h2><p id="detailDescription"></p></div><div class="page-actions selection-controls"><a id="editDesign" class="outline-link">Abrir en el constructor</a><a href="#presupuesto" class="outline-link">Ver presupuesto</a></div></div>
+<div class="photoPanel" id="photoPanel"><div id="views" class="viewBar" aria-label="Ángulo de cámara"></div>
+<div id="comparison" class="compare"><canvas id="visual" width="960" height="720" aria-label="Vista 3D del salón"></canvas><img id="beforePhoto" alt=""><span class="divider" aria-hidden="true"><b>‹ ›</b></span><input id="split" type="range" min="0" max="100" value="0" aria-label="Porcentaje de la foto original"></div>
+<div class="photoBar"><strong id="photoCaption"></strong><div><button id="onlyBefore" class="tool">Foto original</button> <button id="onlyAfter" class="tool">Solo propuesta</button> <button class="tool" id="walkOpen">Recorrido libre</button></div></div></div>
+<section class="section" id="presupuesto"><div class="billHeading"><h2 id="budgetHeading">Presupuesto</h2><button class="tool" id="printBill">Imprimir presupuesto</button></div>
+<div class="budget-pair" id="totals"></div><p id="priceNotes"></p><div class="tablewrap"><table><thead><tr><th>Artículo</th><th>Uds.</th><th>Precio unitario</th><th>Importe</th></tr></thead><tbody id="lines"></tbody><tfoot id="extras"></tfoot></table></div></section></section>
+</main>
+<aside id="realPhotoTip" hidden aria-label="Fotografía de la pieza">
+<div class="realPhotoArea"><img id="tipPhotoImg" alt="" referrerpolicy="no-referrer" hidden><small id="tipPhotoMsg"></small></div>
+<div class="realPhotoMeta"><strong id="tipPhotoName"></strong><span id="tipPhotoStore"></span></div></aside>
+<dialog id="realPhotoDialog" aria-labelledby="fullProductName">
+<header>
+<div class="realPhotoMeta"><strong id="fullProductName"></strong><span id="fullProductStore"></span></div><button type="button" class="tool" id="realPhotoClose">Cerrar</button></header>
+<div class="realPhotoArea"><img id="fullProductImg" alt="" referrerpolicy="no-referrer" hidden><small id="fullProductMsg"></small></div><a id="realPhotoLink" target="_blank" rel="noopener noreferrer">Ver fotos en la tienda</a></dialog>
+<dialog id="walkDialog" aria-labelledby="walkTitle">
+  <div class="walkHeader">
+<div>
+<h2 id="walkTitle">Recorrido libre</h2><p id="walkScheme"></p></div><button class="tool" id="walkClose" autofocus>Volver a las fotos</button></div>
+  <div id="walkStage">
+    <canvas id="walkView" width="960" height="540" tabindex="0" aria-label="Recorrido en primera persona. Usa W y S para caminar, A y D para moverte de lado y las flechas izquierda y derecha para girar." aria-describedby="walkHelp"></canvas>
+    <div id="walkMapPanel" hidden><svg id="walkMap" viewBox="-24 -24 1028 428" role="img" aria-label="Planta con los muebles, tu posición y la dirección de la mirada"></svg></div>
+    <button class="tool" id="walkMapToggle" aria-expanded="false" aria-controls="walkMapPanel">Mostrar planta</button>
+  </div>
+  <div class="walkControls">
+<div class="walkPad" aria-label="Mover la cámara"><button data-step="turnL" aria-label="Girar a la izquierda" title="Girar a la izquierda">↶</button><button data-step="forward" aria-label="Avanzar" title="Avanzar">↑</button><button data-step="turnR" aria-label="Girar a la derecha" title="Girar a la derecha">↷</button><button data-step="left" aria-label="Desplazarse a la izquierda" title="Desplazarse a la izquierda">←</button><button data-step="back" aria-label="Retroceder" title="Retroceder">↓</button><button data-step="right" aria-label="Desplazarse a la derecha" title="Desplazarse a la derecha">→</button></div>
+  <div class="walkFields"><label>Punto de partida<select id="walkStart"><option value="0">Desde el comedor</option><option value="1">Pared de la tele</option><option value="2">Hacia el comedor</option><option value="3">Desde la entrada</option></select></label><button class="tool" id="walkReturn">Ir a este punto</button></div>
+  <div class="walkHeight"><label for="walkHeight">Altura de los ojos <output id="walkHeightLabel" for="walkHeight"></output></label><input type="range" id="walkHeight" min="80" max="205" step="1" value="158"></div></div>
+  <p id="walkHelp">Arrastra la vista para mirar alrededor. Camina con W, A, S y D o con los botones. En la planta puedes tocar un hueco libre para situarte allí.</p><span id="walkMessage" class="walkSr" role="status"></span>
+</dialog>
+</body>
+</html>
