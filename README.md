@@ -1,5 +1,7 @@
 # Salón a escala
 
+Abre el editor en GitHub Pages: <https://jarnaiz.github.io/salon-a-escala/>.
+
 Editor de distribución de un salón de 7 × 3,8 m. Incluye diez propuestas, un editor de muebles, presupuesto con y sin montaje y comparación de las fotografías originales con la escena 3D.
 
 ## Abrir el proyecto
