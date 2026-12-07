@@ -1,0 +1,2 @@
+const TV_CENTER=278/2;
+const CALIBRATION=[{"name":"Desde el comedor","x":665.36,"y":348.12,"z":155.52,"yaw":203.9,"pitch":-9.32,"fov":61.15,"roll":1.03,"cx":0.5,"cy":0.5},{"name":"Pared de la tele","x":425.97,"y":376.07,"z":139.96,"yaw":245.49,"pitch":-6.12,"fov":70.35,"roll":0.25,"cx":0.5,"cy":0.5},{"name":"Hacia el comedor","x":89.98,"y":210.2,"z":168.3,"yaw":-5.47,"pitch":-9.86,"fov":64.99,"roll":-1.14,"cx":0.5,"cy":0.5},{"name":"Desde la entrada","x":821.13,"y":57.59,"z":142.5,"yaw":169.48,"pitch":-6.05,"fov":61.65,"roll":-1.66,"cx":0.5,"cy":0.5}];

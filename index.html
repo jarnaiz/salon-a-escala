@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#253c32">
+<title>Salón a escala · Estudio de distribución</title>
+<link rel="stylesheet" href="css/salon.css">
+    <script defer src="js/datos/camaras.js"></script>
+    <script defer src="js/motor/webgl.js"></script>
+    <script defer src="js/motor/seleccion-3d.js"></script>
+    <script defer src="js/motor/escena.js"></script>
+    <script defer src="js/modelos/estancia.js"></script>
+    <script defer src="js/modelos/muebles-y-decoracion.js"></script>
+    <script defer src="js/modelos/colecciones.js"></script>
+    <script defer src="js/modelos/tikamoon.js"></script>
+    <script defer src="js/modelos/sklum.js"></script>
+    <script defer src="js/modelos/maisons-du-monde.js"></script>
+    <script defer src="js/modelos/sofas.js"></script>
+    <script defer src="js/modelos/detalles.js"></script>
+    <script defer src="js/modelos/referencias.js"></script>
+    <script defer src="js/modelos/mobiliario.js"></script>
+    <script defer src="js/datos/catalogo.js"></script>
+    <script defer src="js/datos/propuestas.js"></script>
+    <script defer src="js/editor/plano.js"></script>
+    <script defer src="js/editor/presupuesto.js"></script>
+    <script defer src="js/editor/geometria.js"></script>
+    <script defer src="js/editor/recorrido.js"></script>
+    <script defer src="js/editor/fotos-productos.js"></script>
+    <script defer src="js/datos/plantillas.js"></script>
+    <script defer src="js/editor/aplicacion.js"></script>
+</head>
+<body>
+<header>
+<div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="#344e3d" stroke-width="2" d="M3 28V4h26v24H16m-3 0H3m5-5V9h16v14h-8m-4 0H8"/></svg>Salón a escala</div><nav><a id="openStudio" href="#editorDeck">Mi salón</a><a href="#modelLibrary">Catálogo</a><a href="#presupuesto">Presupuesto</a><a href="#medidas">Medidas</a><a href="#original">Plano y fotos</a></nav></div></header>
+<main class="wrap">
+<section id="studioProposals" aria-labelledby="proposalTitle">
+<div class="intro">
+<h1 id="proposalTitle">Propuestas para tu salón</h1><p>Elige una distribución para verla en los 7,00 × 3,80 m de tu salón desde cuatro ángulos.</p></div>
+<div id="tabs" class="tabs" role="group" aria-label="Propuestas y diseño propio"></div>
+</section>
+<section class="look">
+<div class="photoPanel" id="photoPanel">
+<div class="viewBar" id="views" aria-label="Ángulos de la propuesta"></div>
+<div id="comparison" class="compare"><canvas id="visual" width="960" height="720" role="img" aria-label="Recreación tridimensional del salón"></canvas><img id="beforePhoto" alt=""><span class="divider" aria-hidden="true"><b>‹ ›</b></span><input id="split" type="range" min="0" max="100" step="1" value="35" aria-label="Deslizar para comparar la foto original con la propuesta"></div>
+<div class="photoBar"><strong id="photoCaption"></strong>
+<div><button class="tool" id="walkOpen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.8 7.9-2.3 5.7-5.4 2.5 2.3-5.7z"/></svg>Recorrido libre</button> <button class="tool" id="empty3" aria-pressed="false">Solo estancia</button> <button class="tool" id="fullOriginal">Foto original completa</button> <button class="tool" id="zoomPhoto">Ampliar</button> <button class="tool" id="onlyBefore">Solo antes</button> <button class="tool" id="onlyAfter">Solo después</button></div></div>
+<section id="richBrief"><p id="schemeStory3"></p>
+<div id="plantMix"><strong>Planta de la columna</strong><button class="tool" data-vine="vineClimb">Trepadora</button><button class="tool" data-vine="vineHang">Desde el techo</button><button class="tool" data-vine="vineDrape">Desde el mueble alto</button><button class="tool" data-vine="duo">Dos alturas</button><button class="tool" id="columnView">Ver la columna</button></div><small id="plantNow" role="status"></small>
+</section>
+<details class="camdetail" id="windowEditor"><summary>Comprobar y ajustar los ventanales</summary>
+<p>Medidas en centímetros. Sigue la pared de 380 cm desde la esquina de la tele hasta la del sofá. El ancho de cada hueco incluye su marco.</p>
+<label for="windowReference">Referencia de los ventanales</label> <select id="windowReference"><option value="photo">Ajuste con las fotos</option><option value="plan">Plano técnico</option><option value="sketch">Croquis con los muebles</option><option value="custom" hidden>Mis medidas</option></select><p id="windowEvidence"></p><button type="button" class="tool" id="windowSourceImage">Ver referencia original</button> <button type="button" class="tool" id="windowSourceSecond">Ver desde la entrada</button>
+<svg id="windowDiagram" viewBox="0 0 404 100" role="img" aria-label="Alzado interior de la pared de fachada con los dos ventanales"></svg>
+<form id="windowForm">
+<div class="camfields"><label>Pared junto a la tele (cm)<input id="win_tvGap" type="number" min="0" max="380" step="0.1" required></label><label>Hueco junto a la tele (cm)<input id="win_first" type="number" min="16" max="380" step="0.1" required></label><label>Pilar entre huecos (cm)<input id="win_pier" type="number" min="0" max="380" step="0.1" required></label><label>Hueco junto al sofá (cm)<input id="win_second" type="number" min="16" max="380" step="0.1" required></label><label>Altura de los huecos (cm)<input id="win_head" type="number" min="60" max="246" step="0.1" required></label><label>Tramo hasta el sofá<output id="win_tail"></output></label></div>
+<button class="primary3" type="submit">Aplicar a todas las vistas</button> <button type="button" class="tool" id="windowReset">Recuperar estimación</button>
+</form><label class="curtain-toggle"><input type="checkbox" id="windowClear">Apartar las cortinas en 3D</label><p id="windowStatus" role="status"></p></details>
+<details class="camdetail"><summary>Ajustar la cámara a mi foto</summary><p>Las cuatro cámaras parten de un ajuste visual al plano y a tus fotos. Modifica el encuadre si quieres afinar la superposición.</p>
+<div class="camfields"><label>X (cm)<input type="number" step="any" required min="-100" max="1100" id="cam_x"></label><label>Y (cm)<input type="number" step="any" required min="-120" max="510" id="cam_y"></label><label>Altura (cm)<input type="number" step="any" required min="8" max="256" id="cam_z"></label><label>Dirección (°)<input type="number" step="any" required min="-720" max="720" id="cam_yaw"></label><label>Inclinación (°)<input type="number" step="any" required min="-85" max="85" id="cam_pitch"></label><label>Campo horizontal (°)<input type="number" step="any" required min="30" max="120" id="cam_fov"></label></div><button class="tool" id="camApply">Aplicar encuadre</button> <button class="tool" id="camReset">Restablecer cámara</button></details>
+</div>
+<aside class="kept">
+<div class="shopLead" id="shopLead"></div>
+<div class="eyebrow">Tu comedor</div>
+<h2>La mesa se queda.</h2><p>Tu mesa redonda y las cuatro sillas siguen bajo la lámpara. El croquis reserva <b>2,10 × 2,10 m</b> para todo el conjunto.</p><button id="diningZoom" aria-label="Ampliar fotografía de la mesa y las sillas"><img id="diningPhoto" alt="Tu mesa y tus sillas en la fotografía original del comedor"></button><form id="diningForm"><label for="diameter">Diámetro del tablero (cm)</label>
+<div><input type="number" id="diameter" min="1" max="210" step="0.1" required><button class="tool">Aplicar al plano</button></div><small id="diameterState" aria-live="polite"></small></form></aside>
+</section><p class="renderNote">Las cuatro vistas se dibujan desde la misma escena. Los modelos recrean los artículos con sus dimensiones comerciales. Las cámaras se ajustaron con referencias de tus fotos completas. La pantalla está centrada a 1,39 m de la pared de los ventanales, en el tramo de 2,78 m. La altura de techo de 2,60 m y la profundidad del pasillo son aproximadas.</p>
+<section id="editorDeck" aria-label="Editor de distribución">
+<div id="studioIntro">
+<div>
+<h2>Construye tu salón</h2><p>Elige un mueble y toca la planta para colocarlo. Puedes arrastrarlo después o ajustar sus coordenadas en centímetros. Tu diseño se guarda en este navegador.</p></div>
+<details id="studioSources"><summary>Cambiar punto de partida</summary>
+<div><label for="studioSeed">Distribución que quieres copiar</label><select id="studioSeed"></select><span id="seedPreview"></span><button id="studioCopy" class="tool">Aplicar a Mi salón</button><small>Puedes deshacer este cambio.</small></div></details></div>
+<div class="studioGrid"><aside id="studioShelf">
+<h3>Muebles</h3><label for="studioSearch">Buscar en el catálogo</label><input id="studioSearch" type="search" placeholder="Sofá, ratán, librería…"><label for="studioShop">Tienda</label><select id="studioShop"><option value="">Todas las tiendas</option></select><label for="studioKind">Tipo de mueble</label><select id="studioKind"></select>
+<details class="foglerShelf"><summary>Componer un sofá Fogler</summary><button type="button" class="tool" id="foglerStraight">Añadir recto</button> <button type="button" class="tool" id="foglerCorner">Añadir esquina</button><label class="foglerSnap"><input id="foglerMagnet" type="checkbox" checked>Encajar lados abiertos al acercarlos</label></details><small id="studioResults"></small>
+<div id="studioCards" role="group" aria-label="Elegir mueble para colocar"></div></aside>
+<div class="studioDrawing">
+<div id="studioTools">
+<div><strong id="studioPick">Colocar un mueble</strong><span role="status" id="studioStatus">Elige una pieza del catálogo.</span></div>
+<div id="studioActions" hidden><button class="tool" id="studioTurn">Girar 90°</button><button class="tool" id="studioCenter">Colocar en el centro</button><button class="tool" id="studioCancel">Cancelar</button></div></div>
+<article class="board" id="board">
+<div class="drawing">
+<div class="drawhead">
+<h2 id="title"></h2>
+<div class="switch"><button id="flat" aria-pressed="true">Planta</button><button id="volume" aria-pressed="false">Volumen</button></div></div>
+<div id="pieceCommands" role="group" aria-label="Acciones del mueble seleccionado"><label>Pieza seleccionada<select id="objectPick"></select></label><span id="pieceAngle"></span><button type="button" class="tool" id="pieceTurn">Girar 90°</button><button type="button" class="tool" id="pieceDelete">Eliminar</button><button type="button" class="tool" id="selectedDetail3">Ver detalle 3D</button><button type="button" class="tool" id="selectedRealPhoto">Foto real</button><button type="button" class="tool" id="splitFogler" hidden>Separar en 3 módulos</button><button type="button" class="tool" id="pieceUndo">Deshacer</button><small id="pieceFeedback" role="status"></small></div>
+<div class="canvas"><canvas id="overview3" width="870" height="510" hidden aria-label="Vista 3D de la distribución desde arriba"></canvas><svg id="plan" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Distribución interactiva a escala"></svg></div>
+<div class="tools">
+<div><button class="tool" id="measure" aria-pressed="false">Medir distancia</button> <button class="tool" id="units">Unidad: cm</button></div><small id="hint" aria-live="polite"></small></div></div><aside class="inspector" id="info" aria-live="polite"></aside></article></div></div>
+<div id="studioTotals"><span id="studioCount"></span><a href="#presupuesto" id="studioCost"></a><button class="tool" id="studioCamera">Ver en las cámaras</button><button class="primary3" id="studioWalk">Recorrer mi salón</button></div>
+<section id="workspace3" class="section workspace">
+<div class="workspaceTitle">
+<div>
+<div class="eyebrow">Editor de distribución</div>
+<h2>Recoloca los muebles</h2></div>
+<div><button id="undo3" class="tool">Deshacer</button> <button id="redo3" class="tool">Rehacer</button></div></div><p>Arrastra una pieza en la planta o introduce su posición en centímetros. X se mide desde los ventanales e Y desde la pared de la tele. El giro se hace en planta y Z es la altura sobre el suelo.</p>
+<div class="layoutControls"><label>X (cm)<input id="px3" type="number" step="0.1"></label><label>Y (cm)<input id="py3" type="number" step="0.1"></label><label>Z (cm)<input id="pz3" type="number" step="0.1"></label><label>Giro<select id="rot3"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label><button id="apply3" class="primary3">Aplicar</button></div>
+<div class="command3"><button class="tool" id="remove3">Retirar pieza</button> <button class="tool" id="default3">Recuperar propuesta inicial</button> <a href="#photoPanel">Ver en las cámaras</a></div><small id="overlap3" aria-live="polite"></small><small id="editStatus" aria-live="polite"></small>
+</section>
+</section>
+<section class="section shopLibrary" id="modelLibrary">
+  <div class="catalogHead">
+<h2>Catálogo de muebles en 3D</h2>
+<div class="shopFilters" id="shopFilters" role="group" aria-label="Filtrar muebles por tienda"></div></div>
+  <label class="varKindField">Tipo de mueble <select id="libraryKind"></select></label>
+<div class="catalogViewer" id="catalogViewer">
+<div class="modelVisual"><canvas id="model3" width="480" height="320" role="img" aria-label="Vista en tres dimensiones del artículo elegido"></canvas></div>
+<div class="catalogEditor"><label>Artículo<select id="catalog3"></select></label><label>Girar la pieza<input type="range" id="spin3" min="-180" max="180" value="35"></label><p id="modelSummary"></p><p id="modelDetail"></p>
+<div class="productActions"><button class="primary3" id="add3">Añadir a esta distribución</button><button type="button" class="tool" id="catalogDetail3">Ver detalle 3D</button><button type="button" class="tool" id="catalogRealPhoto">Foto real</button><a id="retailSource" target="_blank" rel="noopener noreferrer">Ficha de la tienda</a></div></div></div>
+  <div id="storeCards" class="storeGrid" role="group" aria-label="Elegir un mueble para verlo en 3D"></div><button class="tool" id="moreModels" hidden>Mostrar más muebles</button>
+</section>
+<div class="printRich"><strong>Láminas del díptico · 50 × 70 cm</strong><a download="Laceria-del-patio.svg" href="assets/laminas/Laceria-del-patio.svg">Lacería del patio</a><a download="Olivo-bajo-el-arco.svg" href="assets/laminas/Olivo-bajo-el-arco.svg">Olivo bajo el arco</a></div>
+<section class="section costs" id="presupuesto">
+<div class="billHeading">
+<div>
+<div class="eyebrow">Presupuesto · 41010 Sevilla</div>
+<h2 id="budgetName"></h2></div><button class="tool" id="printBill">Imprimir presupuesto</button></div>
+<div class="costsum" id="costsum"></div>
+<div id="quoteNote" role="status"></div><label id="foglerQuote" hidden>Precio unitario confirmado del Fogler recto salvia (€) <input id="foglerPrice" type="number" min=".01" max="9999.99" step=".01" placeholder="Estimación 204,95"></label>
+<details class="freightControls"><summary>Portes por tienda · 41010 Sevilla</summary>
+<div id="freightList"></div></details><p>Ambas opciones incluyen los portes por tienda y una provisión para fijaciones. Precios de venta al público consultados el 27 de noviembre de 2026. Disponibilidad y fecha de entrega por confirmar en la tienda.</p>
+<h3 class="catalogHeading">Muebles y accesorios reales</h3><p>Fotos de los artículos comerciales. En los conjuntos se muestra la pieza principal. Abre el desglose para consultar lo que incluye cada precio. La planta, las cámaras y el presupuesto usan las piezas de la distribución activa.</p>
+<div class="shopcards" id="shopcards"></div>
+<h3 class="catalogHeading">Desglose del pedido</h3>
+<div class="tablewrap"><table><thead><tr><th>Artículo</th><th>Uds.</th><th>Precio unitario</th><th>Importe</th></tr></thead><tbody id="billRows"></tbody><tfoot id="billExtras"></tfoot></table></div><p>Cada tienda calcula su propio transporte al código postal 41010. El desglose usa las tarifas de la Península para entrega en la estancia y permite introducir el porte confirmado de cada cesta. Los modelos 3D recrean las medidas, los acabados y las formas publicados por cada tienda. Se reutilizan los enseres existentes. La reserva general para fijaciones es de 5 € por vitrina, banco de TV, aparador, espejo o balda (máximo 40 €). Los conjuntos que incluyen impresión, bombilla o soporte de techo los detallan en su ficha. El cálculo presupone que el mobiliario saliente se retira por cuenta propia. <a href="https://www.ikea.com/es/es/customer-service/services/delivery/" target="_blank" rel="noopener noreferrer">Tarifas de transporte de IKEA</a>.</p><p>Para el montaje profesional se han estimado las horas de cada conjunto, con una tarifa de planificación de 35 €/h, IVA incluido, dentro del intervalo publicado para Sevilla. El importe final depende del instalador, los anclajes y el acceso. IKEA también permite pedir una tarifa por los artículos concretos al contratar el servicio. <a href="https://www.helpdone.com/es-es/servicios/manitas/sevilla" target="_blank" rel="noopener noreferrer">Referencia local de mano de obra</a> · <a href="https://www.ikea.com/es/es/customer-service/services/assembly/" target="_blank" rel="noopener noreferrer">Montaje con IKEA y Taskrabbit</a>.</p>
+<h3 class="catalogHeading">Comparar los presupuestos</h3>
+<div class="tablewrap"><table><thead><tr><th>Propuesta</th><th>Lo montas tú</th><th>Profesional estimado</th></tr></thead><tbody id="allCosts"></tbody></table></div>
+</section>
+<section class="section" id="medidas">
+<h2>Muebles y medidas</h2><p id="layoutText"></p>
+<div class="tablewrap"><table><thead><tr><th>Pieza</th><th>Medidas del mueble</th><th>Acabado</th></tr></thead><tbody id="pieces"></tbody></table></div>
+</section>
+<section class="section">
+<h2>Paredes y huecos</h2><p>El dibujo usa tu croquis de 7,00 × 3,80 m, incluido el resalte de 42 × 15 cm. La pared de la TV queda arriba y los ventanales a la izquierda. El signo ≈ identifica las medidas estimadas por proporción. Todas las longitudes son interiores.</p>
+<div class="tablewrap"><table><thead><tr><th>Elemento</th><th>Longitud</th><th>Lectura del plano</th></tr></thead><tbody id="walls"></tbody></table></div>
+</section>
+<section class="section" id="original">
+<h2>Tu salón actual</h2><p>Consulta el plano original, las fotografías y el croquis del mobiliario actual. El sofá actual figura con 2,60 m de ancho y 1,65 m en la chaise longue.</p>
+<div class="refs" id="refs"><button><img loading="lazy" src="assets/salon/plano-original-acotado.png" alt="Plano original acotado"><span>Plano original acotado</span></button><button><img loading="lazy" src="assets/salon/vista-desde-el-comedor.jpg" alt="Vista desde el comedor"><span>Vista desde el comedor</span></button><button><img loading="lazy" src="assets/salon/comedor-y-paso-de-entrada.jpg" alt="Comedor y paso de entrada"><span>Comedor y paso de entrada</span></button><button><img loading="lazy" src="assets/salon/vista-hacia-los-ventanales.jpg" alt="Vista hacia los ventanales"><span>Vista hacia los ventanales</span></button><button><img loading="lazy" src="assets/salon/pared-de-la-tv-y-resalte.jpg" alt="Pared de la TV y resalte"><span>Pared de la TV y resalte</span></button><button><img loading="lazy" src="assets/salon/croquis-acotado-del-mobiliario-actual.png" alt="Croquis acotado del mobiliario actual"><span>Croquis acotado del mobiliario actual</span></button></div>
+</section>
+</main>
+<footer class="wrap">Medidas de catálogo y aproximaciones indicadas en las fichas. Antes de encargar una pieza a medida, comprueba el hueco en casa, incluidos rodapiés y salientes.</footer><aside id="realPhotoTip" hidden aria-label="Fotografía de la pieza">
+<div class="realPhotoArea"><img id="tipPhotoImg" alt="" referrerpolicy="no-referrer" hidden><small id="tipPhotoMsg"></small></div>
+<div class="realPhotoMeta"><strong id="tipPhotoName"></strong><span id="tipPhotoStore"></span></div></aside>
+<dialog id="realPhotoDialog" aria-labelledby="fullProductName">
+<header>
+<div class="realPhotoMeta"><strong id="fullProductName"></strong><span id="fullProductStore"></span></div><button type="button" class="tool" id="realPhotoClose">Cerrar</button></header>
+<div class="realPhotoArea"><img id="fullProductImg" alt="" referrerpolicy="no-referrer" hidden><small id="fullProductMsg"></small></div><a id="realPhotoLink" target="_blank" rel="noopener noreferrer">Ver fotos en la tienda</a></dialog>
+<dialog id="lightbox"><form method="dialog"><strong id="caption"></strong><button class="tool">Cerrar</button></form><img id="large" alt=""></dialog>
+<dialog id="walkDialog" aria-labelledby="walkTitle">
+  <div class="walkHeader">
+<div>
+<h2 id="walkTitle">Recorrido libre</h2><p id="walkScheme"></p></div><button class="tool" id="walkClose" autofocus>Volver a las fotos</button></div>
+  <div id="walkStage">
+    <canvas id="walkView" width="960" height="540" tabindex="0" aria-label="Recorrido en primera persona. Usa W y S para caminar, A y D para moverte de lado y las flechas izquierda y derecha para girar." aria-describedby="walkHelp"></canvas>
+    <div id="walkMapPanel" hidden><svg id="walkMap" viewBox="-24 -24 1028 428" role="img" aria-label="Planta con los muebles, tu posición y la dirección de la mirada"></svg></div>
+    <button class="tool" id="walkMapToggle" aria-expanded="false" aria-controls="walkMapPanel">Mostrar planta</button>
+  </div>
+  <div class="walkControls">
+<div class="walkPad" aria-label="Mover la cámara"><button data-step="turnL" aria-label="Girar a la izquierda" title="Girar a la izquierda">↶</button><button data-step="forward" aria-label="Avanzar" title="Avanzar">↑</button><button data-step="turnR" aria-label="Girar a la derecha" title="Girar a la derecha">↷</button><button data-step="left" aria-label="Desplazarse a la izquierda" title="Desplazarse a la izquierda">←</button><button data-step="back" aria-label="Retroceder" title="Retroceder">↓</button><button data-step="right" aria-label="Desplazarse a la derecha" title="Desplazarse a la derecha">→</button></div>
+  <div class="walkFields"><label>Punto de partida<select id="walkStart"><option value="0">Desde el comedor</option><option value="1">Pared de la tele</option><option value="2">Hacia el comedor</option><option value="3">Desde la entrada</option></select></label><button class="tool" id="walkReturn">Ir a este punto</button></div>
+  <div class="walkHeight"><label for="walkHeight">Altura de los ojos <output id="walkHeightLabel" for="walkHeight"></output></label><input type="range" id="walkHeight" min="80" max="205" step="1" value="158"></div></div>
+  <p id="walkHelp">Arrastra la vista para mirar alrededor. Camina con W, A, S y D o con los botones. En la planta puedes tocar un hueco libre para situarte allí.</p><span id="walkMessage" class="walkSr" role="status"></span>
+</dialog>
+<dialog id="detailDialog3" aria-labelledby="detailTitle3">
+ <div class="detailHeader3">
+<div>
+<h2 id="detailTitle3"></h2><p id="detailSize3"></p></div><button class="tool" id="detailClose3" autofocus>Cerrar</button></div>
+ <canvas id="detailView3" width="900" height="600" tabindex="0" aria-label="Modelo tridimensional del mueble" aria-describedby="detailHelp3"></canvas>
+ <div class="detailControls3"><label>Giro<input id="detailYaw3" type="range" min="-180" max="180" step="1"></label><label>Inclinación<input id="detailTilt3" type="range" min="3" max="75" step="1"></label><label>Acercar<input id="detailScale3" type="range" min="100" max="260" step="5"></label><button class="tool" id="detailReset3">Encuadrar pieza</button><button class="tool" id="detailPhoto3">Foto real</button></div>
+ <p id="detailHelp3">Arrastra para girar la pieza. Usa la rueda para acercarte o ajusta los controles.</p>
+</dialog>
+<dialog id="compareZoom" aria-label="Comparador ampliado"></dialog>
+</body>
+</html>
